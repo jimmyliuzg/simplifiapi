@@ -1,62 +1,73 @@
 # simplifiapi
-An unofficial API for Quicken Simplifi
+
+Unofficial API for Quicken Simplifi — extended with investment accounts, holdings, and net worth.
+
+Forked from [rijn/simplifiapi](https://github.com/rijn/simplifiapi) with additional endpoints for investment tracking.
 
 ## Install
 
-PyPI is temporarily down. Install with pip from GitHub directly
-
 ```shell
-pip3 install git+https://github.com/rijn/simplifiapi
+pip3 install git+https://github.com/jimmyliuzg/simplifiapi
 ```
 
-## CLI
-
-This package provides a command-line tool that could access and save data to local files.
-
-```shell
-usage: simplifiapi [-h] [--email [EMAIL]] [--password [PASSWORD]] [--token [TOKEN]] [--accounts] [--transactions] [--tags] [--categories] [--filename FILENAME] [--format {json,csv}]
-
-optional arguments:
-  -h, --help            show this help message and exit
-  --email [EMAIL]       The e-mail address for your Quicken Simplifi account
-  --password [PASSWORD]
-                        The password for your Quicken Simplifi account
-  --token [TOKEN]       Use existing token to bypass MFA check
-  --accounts            Retrieve accounts
-  --transactions        Retrieve transactions
-  --tags                Retrieve tags
-  --categories          Retrieve categories
-  --filename FILENAME   Write results to file this prefix
-  --format {json,csv}   The format used to return data.
-
-examples:
-> simplifiapi --token="..." --transactions
-> simplifiapi --token="..." --transactions --filename=20231125 --format=csv
-```
-
-## Python API
-
-The `Client` class allows accessing from python script and making custom analysis.
+## Quick Start
 
 ```python
 from simplifiapi.client import Client
 
 client = Client()
+token = client.get_token(email="you@example.com", password="...")
+client.verify_token(token)
 
-# Provide either token or email/password
-token = "..."
-token = client.get_token(email=options.email, password=options.password)
-
-assert client.verify_token(token)
-
-# Datasets own transactions and accounts
 datasets = client.get_datasets()
-datasetId = datasets[0]["id"]
+ds_id = datasets[0]["id"]
 
-# Access transactions
-transactions = client.get_transactions(datasetId)
+# Accounts with balances
+accounts = client.get_accounts(ds_id)
+
+# Investment accounts
+investments = client.get_investment_accounts(ds_id)
+# [{"name": "Joint Brokerage", "balance": 673492.47, "subtype": "BROKERAGE"}, ...]
+
+# Net worth
+net_worth = client.get_net_worth(ds_id)
+# {"total_assets": 1558468.20, "total_liabilities": 1176094.64, "net_worth": 382373.56}
+
+# Transactions
+transactions = client.get_transactions(ds_id)
+
+# Holdings (endpoint exists but may return empty)
+holdings = client.get_holdings(ds_id)
 ```
+
+## Available Methods
+
+| Method | Returns |
+|--------|---------|
+| `get_datasets()` | List of Simplifi datasets (accounts/portfolios) |
+| `get_accounts(datasetId)` | All accounts |
+| `get_account_details(accountId, datasetId)` | Single account with balance |
+| `get_investment_accounts(datasetId)` | Investment accounts only, with balances |
+| `get_holdings(datasetId, accountId)` | Investment holdings (may be empty) |
+| `get_net_worth(datasetId)` | Assets, liabilities, net worth |
+| `get_transactions(datasetId)` | Transaction history |
+| `get_tags(datasetId)` | User-defined tags |
+| `get_categories(datasetId)` | Spending categories |
+
+## CLI
+
+```shell
+simplifiapi --token="..." --accounts
+simplifiapi --token="..." --transactions --filename=20240101 --format=csv
+```
+
+## API Limitations
+
+- **Individual holdings** (stocks/ETFs): Endpoint exists (`/investments/holdings`) but returns empty. This appears to be a Quicken API limitation.
+- **Budgets, goals, bills**: Not available through the API.
+- **Token expiry**: Tokens expire. Re-run `get_token()` when needed.
+- **Unofficial**: Reverse-engineered from Quicken's internal API. May break without notice.
 
 ## Thanks
 
-This library is heavily inspired by [mintapi](https://github.com/mintapi/mintapi).
+Originally by [rijn](https://github.com/rijn/simplifiapi). Inspired by [mintapi](https://github.com/mintapi/mintapi).

@@ -55,7 +55,27 @@ datasetId = datasets[0]["id"]
 
 # Access transactions
 transactions = client.get_transactions(datasetId)
+
+# Access investment accounts with balances
+investments = client.get_investment_accounts(datasetId)
+
+# Calculate net worth across all accounts
+net_worth = client.get_net_worth(datasetId)
 ```
+
+### Available Methods
+
+| Method | Returns |
+|--------|---------|
+| `get_datasets()` | List of Simplifi datasets (accounts/portfolios) |
+| `get_accounts(datasetId)` | All accounts |
+| `get_account_details(accountId, datasetId)` | Single account with balance |
+| `get_investment_accounts(datasetId)` | Investment accounts only, with balances |
+| `get_holdings(datasetId, accountId)` | Investment holdings |
+| `get_net_worth(datasetId)` | Assets, liabilities, net worth |
+| `get_transactions(datasetId)` | Transaction history |
+| `get_tags(datasetId)` | User-defined tags |
+| `get_categories(datasetId)` | Spending categories |
 
 ## Thanks
 
